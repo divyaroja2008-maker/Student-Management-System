@@ -1,0 +1,246 @@
+/* ==========================================================================
+   RESPONSIVE.CSS - Mobile & Tablet Media Queries + Print Optimization
+   ========================================================================== */
+
+/* --- Tablet Breakpoint (<= 1024px) --- */
+@media (max-width: 1024px) {
+  :root {
+    --sidebar-width: 240px;
+  }
+
+  .content-body {
+    padding: 20px;
+  }
+
+  .dashboard-grid-two {
+    grid-template-columns: 1fr;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* --- Mobile Drawer & Nav Breakpoint (<= 768px) --- */
+@media (max-width: 768px) {
+  .mobile-nav-toggle {
+    display: block;
+  }
+
+  .sidebar {
+    transform: translateX(-100%);
+    box-shadow: var(--shadow-xl);
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  .sidebar-backdrop {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 95;
+  }
+
+  .sidebar-backdrop.active {
+    display: block;
+  }
+
+  .main-content {
+    margin-left: 0 !important;
+  }
+
+  .topbar {
+    padding: 0 16px;
+  }
+
+  .college-clock-pill {
+    display: none;
+  }
+
+  .admin-name, .admin-role {
+    display: none;
+  }
+
+  .admin-profile-pill {
+    padding: 4px;
+    border-radius: 50%;
+  }
+
+  .content-body {
+    padding: 16px;
+  }
+
+  .section-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .section-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .toolbar-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .search-filter-group {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .search-input-wrap {
+    min-width: 100%;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-group.col-span-2 {
+    grid-column: span 1;
+  }
+
+  .modal-dialog {
+    max-height: 96vh;
+    margin: 10px;
+  }
+
+  .profile-hero {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+/* --- Small Phones (<= 480px) --- */
+@media (max-width: 480px) {
+  .topbar-breadcrumbs {
+    font-size: 0.8rem;
+  }
+
+  .card-header {
+    padding: 14px 16px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .card-body {
+    padding: 16px;
+  }
+
+  .btn {
+    width: 100%;
+  }
+
+  .attendance-toggle-group {
+    width: 100%;
+    display: flex;
+  }
+
+  .attendance-toggle-btn {
+    flex: 1;
+    text-align: center;
+  }
+}
+
+/* ==========================================================================
+   PRINT STYLESHEET (@media print)
+   ========================================================================== */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 12pt;
+  }
+
+  /* Hide UI elements unnecessary for physical printout */
+  .sidebar,
+  .topbar,
+  .mobile-nav-toggle,
+  .sidebar-backdrop,
+  .section-actions,
+  .toolbar-card,
+  .btn,
+  .modal-overlay,
+  #toast-container,
+  .actions-cell,
+  .attendance-toggle-group,
+  .timetable-card-actions {
+    display: none !important;
+  }
+
+  .main-content {
+    margin-left: 0 !important;
+    padding: 0 !important;
+  }
+
+  .content-body {
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .view-section {
+    display: block !important;
+  }
+
+  /* Hide inactive sections except reports or when specifically printing */
+  .view-section:not(.active) {
+    display: none !important;
+  }
+
+  .card {
+    border: 1px solid #ddd !important;
+    box-shadow: none !important;
+    page-break-inside: avoid;
+    margin-bottom: 20px;
+  }
+
+  .data-table {
+    border-collapse: collapse !important;
+    width: 100% !important;
+  }
+
+  .data-table th, .data-table td {
+    border: 1px solid #333 !important;
+    padding: 8px !important;
+    color: #000 !important;
+  }
+
+  .data-table thead {
+    background-color: #f3f4f6 !important;
+  }
+
+  .print-header {
+    display: block !important;
+    text-align: center;
+    border-bottom: 2px solid #000;
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+  }
+
+  .print-header h2 {
+    font-size: 18pt;
+    margin-bottom: 4px;
+  }
+
+  .print-header p {
+    font-size: 10pt;
+    color: #444;
+  }
+}
+
+/* Hidden by default on screen, visible only during print */
+.print-header {
+  display: none;
+}

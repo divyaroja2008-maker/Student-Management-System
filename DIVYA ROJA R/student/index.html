@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="EduPulse - Modern, responsive Student Management System for colleges to track students, attendance, curriculum activities, marks, timetable, and announcements.">
+  <title>EduPulse | Modern Student Management System</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- FontAwesome Icons CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Modular CSS Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <!-- ==========================================================================
+       LOGIN PORTAL SCREEN (Displayed when user is not authenticated)
+       ========================================================================== -->
+  <div id="login-screen" class="login-screen-wrapper">
+    <div class="login-card">
+      <button class="theme-toggle-btn login-theme-toggle" onclick="document.getElementById('theme-toggle-btn').click()" title="Toggle Light/Dark Theme">
+        <i class="fa-solid fa-moon"></i>
+      </button>
+
+      <div class="login-header">
+        <div class="login-logo">
+          <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+        <h2>EduPulse Portal</h2>
+        <p>St. Xavier College of Engineering &amp; Technology</p>
+      </div>
+
+      <div id="login-error-msg" class="login-error-alert"></div>
+
+      <form id="login-form">
+        <div class="form-group" style="margin-bottom: 16px;">
+          <label for="login-identifier">Username, Email, or Register No.</label>
+          <div class="search-input-wrap" style="min-width: 100%;">
+            <i class="fa-solid fa-user"></i>
+            <input 
+              type="text" 
+              id="login-identifier" 
+              class="form-control" 
+              placeholder="e.g. admin, faculty, or 2023CSE0101" 
+              required 
+              autocomplete="username">
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 16px;">
+          <label for="login-password">Account Password</label>
+          <div class="password-input-group">
+            <input 
+              type="password" 
+              id="login-password" 
+              class="form-control" 
+              placeholder="Enter your password" 
+              required 
+              autocomplete="current-password">
+            <button type="button" id="login-toggle-password" class="password-toggle-btn" title="Show / Hide Password" aria-label="Show or Hide Password">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="login-options-row">
+          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--text-muted);">
+            <input type="checkbox" id="login-remember" checked>
+            <span>Remember this device</span>
+          </label>
+          <a href="javascript:void(0)" onclick="showToast('Password Recovery', 'For demo access, please click one of the Demo Account cards below.', 'info')" style="color: var(--primary); font-size: 0.82rem;">Need help?</a>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 11px; font-size: 0.95rem;">
+          <i class="fa-solid fa-right-to-bracket"></i> Sign In to Portal
+        </button>
+      </form>
+
+      <!-- Instant One-Click Demo Accounts -->
+      <div class="demo-credentials-box">
+        <h4><i class="fa-solid fa-key" style="color: var(--warning);"></i> 1-Click Demo Logins</h4>
+        <div class="demo-badges-row">
+          <button type="button" class="demo-login-btn" data-role="admin" title="Log in with full administrator permissions">
+            <strong>Admin</strong>
+            <small>admin / admin123</small>
+          </button>
+          <button type="button" class="demo-login-btn" data-role="faculty" title="Log in as Faculty (Dr. Ramesh Kumar)">
+            <strong>Faculty</strong>
+            <small>faculty / faculty123</small>
+          </button>
+          <button type="button" class="demo-login-btn" data-role="student" title="Log in as Student (Aarav Sharma)">
+            <strong>Student</strong>
+            <small>student / student123</small>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Backdrop -->
+  <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+  <div class="app-wrapper">
+    <!-- ==========================================================================
+         SIDEBAR NAVIGATION
+         ========================================================================== -->
+    <aside id="app-sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="sidebar-logo-icon">
+          <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+        <div class="sidebar-brand-text">
+          <h2>EduPulse SMS</h2>
+          <p>College Administration</p>
+        </div>
+      </div>
+
+      <div style="padding: 10px 18px 4px;">
+        <span id="sidebar-role-indicator" class="badge badge-purple" style="width: 100%; justify-content: center; font-size: 0.75rem; letter-spacing: 0.05em;">ADMIN PORTAL</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <!-- Student Special Profile Nav -->
+        <a href="#profile" id="nav-item-my-profile" class="nav-item" style="display: none; background: var(--primary-light); color: var(--primary); font-weight: 600;" onclick="AuthModule.openMyProfile(); return false;">
+          <i class="fa-solid fa-id-card"></i>
+          <span>My Academic Profile</span>
+        </a>
+
+        <div class="nav-section-title">Overview</div>
+        <a href="#dashboard" class="nav-item active" data-view="dashboard">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span>Dashboard</span>
+        </a>
+
+        <div class="nav-section-title">Academics & Students</div>
+        <a href="#students" class="nav-item" data-view="students">
+          <i class="fa-solid fa-user-graduate"></i>
+          <span>Students</span>
+          <span class="nav-badge" id="sidebar-student-count">12</span>
+        </a>
+        <a href="#attendance" class="nav-item" data-view="attendance">
+          <i class="fa-regular fa-calendar-check"></i>
+          <span>Attendance</span>
+        </a>
+        <a href="#marks" class="nav-item" data-view="marks">
+          <i class="fa-solid fa-award"></i>
+          <span>Marks & Grading</span>
+        </a>
+        <a href="#activities" class="nav-item" data-view="activities">
+          <i class="fa-solid fa-trophy"></i>
+          <span>Curriculum Activities</span>
+        </a>
+        <a href="#timetable" class="nav-item" data-view="timetable">
+          <i class="fa-solid fa-table-cells-large"></i>
+          <span>Timetable</span>
+        </a>
+
+        <div class="nav-section-title">Communication & Export</div>
+        <a href="#announcements" class="nav-item" data-view="announcements">
+          <i class="fa-solid fa-bullhorn"></i>
+          <span>Announcements</span>
+        </a>
+        <a href="#reports" class="nav-item" data-view="reports">
+          <i class="fa-solid fa-file-waveform"></i>
+          <span>Reports & Analytics</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="system-status-card">
+          <div class="pulse-indicator"></div>
+          <div class="status-info">
+            <div class="status-title">LocalStorage Engine</div>
+            <div class="status-sub">Persistent &amp; Offline Ready</div>
+          </div>
+          <button class="btn btn-sm btn-outline btn-icon-only role-admin-only" title="Reset Demo Data" onclick="App.resetAllDemoData()">
+            <i class="fa-solid fa-rotate-right"></i>
+          </button>
+        </div>
+        <button class="btn btn-sm btn-outline-danger" style="margin-top: 8px; width: 100%; font-size: 0.8rem;" onclick="AuthModule.logout()">
+          <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <!-- ==========================================================================
+         MAIN VIEW CONTAINER
+         ========================================================================== -->
+    <main class="main-content">
+      <!-- Topbar Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobile-nav-toggle" class="mobile-nav-toggle" aria-label="Open Navigation Menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="topbar-breadcrumbs">
+            <span>EduPulse</span>
+            <i class="fa-solid fa-chevron-right" style="font-size: 0.7rem;"></i>
+            <span id="topbar-page-name" class="current-page-crumb">Dashboard Overview</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div id="college-clock-display" class="college-clock-pill">
+            <i class="fa-regular fa-clock"></i> Loading clock...
+          </div>
+
+          <!-- Quick Add Student Shortcut (Admin/Faculty only) -->
+          <button id="topbar-quick-add-btn" class="btn btn-sm btn-primary role-faculty-admin-only" onclick="StudentsModule.openAddModal()" style="font-size: 0.82rem;">
+            <i class="fa-solid fa-user-plus"></i> <span class="hide-on-mobile">Add Student</span>
+          </button>
+
+          <!-- Theme Toggle Button -->
+          <button id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle Light/Dark Mode" aria-label="Toggle Theme">
+            <i id="theme-icon" class="fa-solid fa-moon"></i>
+          </button>
+
+          <!-- Profile Pill -->
+          <div class="admin-profile-pill" onclick="AuthModule.currentUser && AuthModule.currentUser.role === 'student' ? AuthModule.openMyProfile() : null" title="Click to view profile">
+            <div class="admin-avatar">AO</div>
+            <div>
+              <div class="admin-name">Admin Office</div>
+              <div class="admin-role">Academic Dean</div>
+            </div>
+          </div>
+
+          <!-- Topbar Sign Out Button -->
+          <button class="btn btn-sm btn-outline-danger" title="Sign Out" onclick="AuthModule.logout()" style="font-size: 0.82rem; padding: 6px 10px;">
+            <i class="fa-solid fa-right-from-bracket"></i> <span class="hide-on-mobile">Sign Out</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Body Content -->
+      <div class="content-body">
+        <!-- Print Header (Visible only when printed) -->
+        <div class="print-header">
+          <h2>ST. XAVIER COLLEGE OF ENGINEERING &amp; TECHNOLOGY</h2>
+          <p>Autonomous Institution Accredited by NAAC &bull; Comprehensive Student Management Report</p>
+          <small>Generated on: <span id="print-date-display"></span></small>
+        </div>
+
+        <!-- ==========================================================================
+             SECTION 1: DASHBOARD
+             ========================================================================== -->
+        <section id="view-dashboard" class="view-section active">
+          <div class="section-header">
+            <div class="section-title-wrap">
+              <h1><i class="fa-solid fa-chart-pie" style="color: var(--primary);"></i> College Dashboard</h1>
+              <p>Real-time academic performance, attendance metrics, and campus highlights.</p>
+            </div>
+            <div class="section-actions">
+              <button class="btn btn-outline" onclick="DashboardModule.render()">
+                <i class="fa-solid fa-arrows-rotate"></i> Refresh
+              </button>
+              <button class="btn btn-primary" onclick="App.navigateTo('attendance')">
+                <i class="fa-regular fa-calendar-check"></i> Take Attendance
+              </button>
+            </div>
+          </div>
+
+          <!-- Key Stats Cards -->
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon-box primary">
+                <i class="fa-solid fa-user-graduate"></i>
+              </div>
+              <div class="stat-meta">
+                <div class="stat-value" id="dash-total-students">0</div>
+                <div class="stat-label">Total Enrolled Students</div>
+                <div class="stat-subtext"><i class="fa-solid fa-building-columns"></i> All Departments</div>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon-box success">
+                <i class="fa-solid fa-user-check"></i>
+              </div>
+              <div class="stat-meta">
+                <div class="stat-value" id="dash-today-present">0</div>
+                <div class="stat-label">Present Students Today</div>
+                <div class="stat-subtext" style="color: var(--success);"><i class="fa-solid fa-circle-check"></i> On Campus</div>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon-box danger">
+                <i class="fa-solid fa-user-xmark"></i>
+              </div>
+              <div class="stat-meta">
+                <div class="stat-value" id="dash-today-absent">0</div>
+                <div class="stat-label">Absent Students Today</div>
+                <div class="stat-subtext" style="color: var(--danger);"><i class="fa-solid fa-circle-exclamation"></i> Roll-call Logged</div>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon-box info">
+                <i class="fa-solid fa-percent"></i>
+              </div>
+              <div class="stat-meta">
+                <div class="stat-value" id="dash-avg-attendance">0%</div>
+                <div class="stat-label">Average Attendance</div>
+                <div class="stat-subtext"><i class="fa-solid fa-chart-line"></i> Institutional Rate</div>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon-box purple">
+                <i class="fa-solid fa-trophy"></i>
+              </div>
+              <div class="stat-meta">
+                <div class="stat-value" id="dash-total-activities">0</div>
+                <div class="stat-label">Curriculum Activities</div>
+                <div class="stat-subtext"><i class="fa-solid fa-calendar-days"></i> Active &amp; Upcoming</div>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon-box warning">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+              </div>
+              <div class="stat-meta">
+                <div class="stat-value" id="dash-shortage-count" style="color: var(--danger);">0</div>
+                <div class="stat-label">Attendance Shortage</div>
+                <div class="stat-subtext" style="color: var(--danger);"><i class="fa-solid fa-bell"></i> Below 75% Threshold</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Row -->
+          <div class="dashboard-grid-two">
+            <div class="card">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-chart-line" style="color: var(--success);"></i> Weekly Attendance Trends</h3>
+                <span class="badge badge-neutral">Last 7 Days</span>
+              </div>
+              <div class="card-body">
+                <div class="chart-wrapper">
+                  <canvas id="attendanceTrendChart"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-chart-pie" style="color: var(--primary);"></i> Students By Department</h3>
+                <span class="badge badge-neutral">Distribution</span>
+              </div>
+              <div class="card-body">
+                <div class="chart-wrapper">
+                  <canvas id="deptDistributionChart"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Widgets Row: Critical Shortage Watchlist & Recent Announcements -->
+          <div class="dashboard-grid-two">
+            <div class="card">
+              <div class="card-header">
+                <h3 style="color: var(--danger);"><i class="fa-solid fa-shield-halved"></i> Attendance Shortage Alert (&lt; 75%)</h3>
+                <span class="badge badge-danger">Action Required</span>
+              </div>
+              <div class="card-body" id="dash-shortage-watchlist" style="padding: 12px;">
+                <!-- Rendered dynamically -->
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-bullhorn" style="color: var(--primary);"></i> Latest Announcements</h3>
+                <button class="btn btn-sm btn-outline-primary" onclick="App.navigateTo('announcements')">
+                  View All
+                </button>
+              </div>
+              <div class="card-body" id="dash-recent-announcements">
+                <!-- Rendered dynamically -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================================================
+             SECTION 2: STUDENT MANAGEMENT
+             ========================================================================== -->
+        <section id="view-students" class="view-section">
+          <div class="section-header">
+            <div class="section-title-wrap">
+              <h1><i class="fa-solid fa-user-graduate" style="color: var(--primary);"></i> Student Directory</h1>
+              <p>Manage college students, contact information, credentials, and academic standing.</p>
+            </div>
+            <div class="section-actions">
+              <button class="btn btn-outline" onclick="ReportsModule.exportToCsv('students')">
+                <i class="fa-solid fa-file-csv"></i> Export CSV
+              </button>
+              <button class="btn btn-primary" onclick="StudentsModule.openAddModal()">
+                <i class="fa-solid fa-user-plus"></i> Add New Student
+              </button>
+            </div>
+          </div>
+
+          <!-- Toolbar: Search & Filters -->
+          <div class="toolbar-card">
+            <div class="search-filter-group">
+              <div class="search-input-wrap">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input 
+                  type="text" 
+                  id="student-search-input" 
+                  placeholder="Search by name, register number..." 
+                  oninput="StudentsModule.handleSearch(this.value)">
+              </div>
+
+              <select id="student-filter-dept" class="form-select" onchange="StudentsModule.handleFilterDept(this.value)">
+                <option value="ALL">All Departments</option>
+              </select>
+
+              <select id="student-filter-year" class="form-select" onchange="StudentsModule.handleFilterYear(this.value)">
+                <option value="ALL">All Years</option>
+              </select>
+
+              <button class="btn btn-outline btn-sm" onclick="StudentsModule.clearFilters()">
+                <i class="fa-solid fa-filter-circle-xmark"></i> Clear
+              </button>
+            </div>
+
+            <div>
+              <span class="badge badge-neutral" id="students-count-badge">0 Students</span>
+            </div>
+          </div>
+
+          <!-- Students Table -->
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Student Info</th>
+                  <th>Department</th>
+                  <th>Year &amp; Section</th>
+                  <th>Contact Details</th>
+                  <th>Overall Attendance</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="students-table-body">
+                <!-- Rendered dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ==========================================================================
+             SECTION 3: ATTENDANCE MANAGEMENT
+             ========================================================================== -->
+        <section id="view-attendance" class="view-section">
+          <div class="section-header">
+            <div class="section-title-wrap">
+              <h1><i class="fa-regular fa-calendar-check" style="color: var(--success);"></i> Attendance Roll Call</h1>
+              <p>Record daily student attendance, monitor class presence, and track minimum threshold compliance.</p>
+            </div>
+            <div class="section-actions">
+              <button class="btn btn-outline-primary" onclick="ReportsModule.exportToCsv('attendance')">
+                <i class="fa-solid fa-file-csv"></i> Export Attendance
+              </button>
+              <button class="btn btn-success" onclick="AttendanceModule.markAll('Present')">
+                <i class="fa-solid fa-check-double"></i> Mark All Present
+              </button>
+              <button class="btn btn-danger" onclick="AttendanceModule.markAll('Absent')">
+                <i class="fa-solid fa-xmark"></i> Mark All Absent
+              </button>
+            </div>
+          </div>
+
+          <!-- Date Navigation & Roll-Call Badges -->
+          <div class="toolbar-card">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <button class="btn btn-outline btn-sm btn-icon-only" title="Previous Day" onclick="AttendanceModule.handlePrevDay()">
+                <i class="fa-solid fa-chevron-left"></i>
+              </button>
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <label for="attendance-date-input" style="font-weight: 600; font-size: 0.88rem;">Roll Call Date:</label>
+                <input 
+                  type="date" 
+                  id="attendance-date-input" 
+                  class="form-control" 
+                  style="width: 170px; padding: 6px 10px;"
+                  onchange="AttendanceModule.handleDateChange(this.value)">
+              </div>
+              <button class="btn btn-outline btn-sm btn-icon-only" title="Next Day" onclick="AttendanceModule.handleNextDay()">
+                <i class="fa-solid fa-chevron-right"></i>
+              </button>
+            </div>
+
+            <!-- Summary Status Pill -->
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <span id="att-summary-present" class="badge badge-success">0 Present</span>
+              <span id="att-summary-absent" class="badge badge-danger">0 Absent</span>
+              <span id="att-summary-unmarked" class="badge badge-neutral">0 Unmarked</span>
+            </div>
+          </div>
+
+          <!-- Attendance Filtering -->
+          <div class="toolbar-card" style="margin-top: -10px;">
+            <div class="search-filter-group">
+              <div class="search-input-wrap">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input 
+                  type="text" 
+                  placeholder="Filter student by name / register number..." 
+                  oninput="AttendanceModule.handleSearch(this.value)">
+              </div>
+
+              <select id="attendance-filter-dept" class="form-select" onchange="AttendanceModule.handleFilterDept(this.value)">
+                <option value="ALL">All Departments</option>
+              </select>
+
+              <select id="attendance-filter-year" class="form-select" onchange="AttendanceModule.handleFilterYear(this.value)">
+                <option value="ALL">All Years</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Attendance Table -->
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width: 50px;">#</th>
+                  <th>Student</th>
+                  <th>Department &amp; Year</th>
+                  <th>Cumulative Attendance</th>
+                  <th>Daily Roll Call Status</th>
+                  <th>Current Flag</th>
+                </tr>
+              </thead>
+              <tbody id="attendance-table-body">
+                <!-- Rendered dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ==========================================================================
+             SECTION 4: MARKS MANAGEMENT
+             ========================================================================== -->
+        <section id="view-marks" class="view-section">
+          <div class="section-header">
+            <div class="section-title-wrap">
+              <h1><i class="fa-solid fa-award" style="color: var(--purple);"></i> Marks &amp; Academic Grading</h1>
+              <p>Record subject scores, compute internal and assignment marks, and generate automated grades.</p>
+            </div>
+            <div class="section-actions">
+              <button class="btn btn-outline" onclick="ReportsModule.exportToCsv('marks')">
+                <i class="fa-solid fa-file-csv"></i> Export Marks CSV
+              </button>
+              <button class="btn btn-primary" onclick="MarksModule.openAddModal()">
+                <i class="fa-solid fa-plus"></i> Add Subject Marks
+              </button>
+            </div>
+          </div>
+
+          <!-- Toolbar -->
+          <div class="toolbar-card">
+            <div class="search-filter-group">
+              <div class="search-input-wrap">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input 
+                  type="text" 
+                  placeholder="Search student or subject..." 
+                  oninput="MarksModule.handleSearch(this.value)">
+              </div>
+
+              <select id="marks-filter-student" class="form-select" onchange="MarksModule.handleFilterStudent(this.value)">
+                <option value="ALL">All Students</option>
+              </select>
+
+              <select id="marks-filter-subject" class="form-select" onchange="MarksModule.handleFilterSubject(this.value)">
+                <option value="ALL">All Subjects</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Marks Table -->
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width: 40px;">#</th>
+                  <th>Student</th>
+                  <th>Subject</th>
+                  <th>Internal</th>
+                  <th>Assignment</th>
+                  <th>Semester Exam</th>
+                  <th>Total Score</th>
+                  <th>Result</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="marks-table-body">
+                <!-- Rendered dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ==========================================================================
+             SECTION 5: CURRICULUM ACTIVITIES
+             ========================================================================== -->
+        <section id="view-activities" class="view-section">
+          <div class="section-header">
+            <div class="section-title-wrap">
+              <h1><i class="fa-solid fa-trophy" style="color: var(--warning);"></i> Curriculum &amp; Co-Curricular Activities</h1>
+              <p>Track technical hackathons, sports championships, workshops, and student participation.</p>
+            </div>
+            <div class="section-actions">
+              <button class="btn btn-primary" onclick="ActivitiesModule.openAddModal()">
+                <i class="fa-solid fa-plus"></i> Add New Activity
+              </button>
+            </div>
+          </div>
+
+          <!-- Tabs and Filters -->
+          <div class="toolbar-card">
+            <div style="display: flex; gap: 8px;">
+              <button class="btn btn-sm btn-outline-primary" onclick="ActivitiesModule.setTab('ALL', this)">All Activities</button>
+              <button class="btn btn-sm btn-outline" onclick="ActivitiesModule.setTab('Upcoming', this)">Upcoming</button>
+              <button class="btn btn-sm btn-outline" onclick="ActivitiesModule.setTab('Completed', this)">Completed</button>
+            </div>
+
+            <div class="search-filter-group" style="justify-content: flex-end;">
+              <div class="search-input-wrap">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input 
+                  type="text" 
+                  placeholder="Search activities..." 
+                  oninput="ActivitiesModule.handleSearch(this.value)">
+              </div>
+
+              <select class="form-select" onchange="ActivitiesModule.handleFilterCategory(this.value)">
+                <option value="ALL">All Categories</option>
+                <option value="Technical">Technical</option>
+                <option value="Sports">Sports</option>
+                <option value="Cultural">Cultural</option>
+                <option value="Academic">Academic</option>
+                <option value="Workshop">Workshop</option>
+                <option value="Seminar">Seminar</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Activities Cards Grid -->
+          <div id="activities-cards-container" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px;">
+            <!-- Rendered dynamically -->
+          </div>
+        </section>
+
+        <!-- ==========================================================================
+             SECTION 6: TIMETABLE MANAGEMENT
+             ========================================================================== -->
+        <section id="view-timetable" class="view-section">
+          <div class="section-header">
+            <div class="section-title-wrap">
+              <h1><i class="fa-solid fa-table-cells-large" style="color: var(--primary);"></i> Weekly Academic Timetable</h1>
+              <p>Structured schedule from Monday to Saturday with period slots, faculty assignments, and rooms.</p>
+            </div>
+            <div class="section-actions">
+              <button class="btn btn-primary" onclick="TimetableModule.openAddModal()">
+                <i class="fa-solid fa-plus"></i> Add Period Slot
+              </button>
+            </div>
+          </div>
+
+          <!-- Department & Year Filter -->
+          <div class="toolbar-card">
+            <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <label for="tt-filter-dept" style="font-weight: 600; font-size: 0.88rem;">Department:</label>
+                <select id="tt-filter-dept" class="form-select" onchange="TimetableModule.handleFilterChange()"></select>
+              </div>
+
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <label for="tt-filter-year" style="font-weight: 600; font-size: 0.88rem;">Year:</label>
+                <select id="tt-filter-year" class="form-select" onchange="TimetableModule.handleFilterChange()"></select>
+              </div>
+            </div>
+
+            <small style="color: var(--text-muted);"><i class="fa-solid fa-circle-info"></i> Click any empty cell in the grid below to assign a period.</small>
+          </div>
+
+          <!-- Weekly Matrix Table Wrapper -->
+          <div id="timetable-table-container" class="timetable-grid-wrapper">
+            <!-- Rendered dynamically -->
+          </div>
+        </section>
+
+        <!-- ==========================================================================
+             SECTION 7: ANNOUNCEMENTS
+             ========================================================================== -->
+        <section id="view-announcements" class="view-section">
+          <div class="section-header">
+            <div class="section-title-wrap">
+              <h1><i class="fa-solid fa-bullhorn" style="color: var(--primary);"></i> Announcements Noticeboard</h1>
+              <p>Broadcast notices, examination timetables, holiday updates, and campus events.</p>
+            </div>
+            <div class="section-actions">
+              <button class="btn btn-primary" onclick="AnnouncementsModule.openAddModal()">
+                <i class="fa-solid fa-bullhorn"></i> Post Announcement
+              </button>
+            </div>
+          </div>
+
+          <!-- Toolbar -->
+          <div class="toolbar-card">
+            <div class="search-filter-group">
+              <div class="search-input-wrap">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input 
+                  type="text" 
+                  placeholder="Search notices by keyword..." 
+                  oninput="AnnouncementsModule.handleSearch(this.value)">
+              </div>
+
+              <select class="form-select" onchange="AnnouncementsModule.handleCategoryFilter(this.value)">
+                <option value="ALL">All Categories</option>
+                <option value="Exam">Examination</option>
+                <option value="Placement">Placement</option>
+                <option value="Event">Events &amp; Competitions</option>
+                <option value="General">General Notices</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Notice Feed -->
+          <div id="announcements-feed">
+            <!-- Rendered dynamically -->
+          </div>
+        </section>
+
+        <!-- ==========================================================================
+             SECTION 8: REPORTS & ANALYTICS
+             ========================================================================== -->
+        <section id="view-reports" class="view-section">
+          <div class="section-header">
+            <div class="section-title-wrap">
+              <h1><i class="fa-solid fa-file-waveform" style="color: var(--info);"></i> Reports &amp; Analytics</h1>
+              <p>Official institutional compliance reports, merit rankings, and instant print/CSV exports.</p>
+            </div>
+            <div class="section-actions">
+              <button class="btn btn-outline" onclick="ReportsModule.printReport()">
+                <i class="fa-solid fa-print"></i> Print Official Report
+              </button>
+              <div style="display: inline-flex; gap: 6px;">
+                <button class="btn btn-outline-primary" onclick="ReportsModule.exportToCsv('attendance')">
+                  <i class="fa-solid fa-download"></i> Attendance CSV
+                </button>
+                <button class="btn btn-outline-primary" onclick="ReportsModule.exportToCsv('marks')">
+                  <i class="fa-solid fa-download"></i> Academic CSV
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Report Selector & Filters -->
+          <div class="toolbar-card">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="btn btn-sm btn-outline-primary" onclick="ReportsModule.switchReportType('attendance', this)">
+                <i class="fa-regular fa-calendar-check"></i> Attendance Compliance
+              </button>
+              <button class="btn btn-sm btn-outline" onclick="ReportsModule.switchReportType('academic', this)">
+                <i class="fa-solid fa-award"></i> Academic Merit Ranking
+              </button>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <label for="report-filter-dept" style="font-weight: 600; font-size: 0.85rem;">Filter Department:</label>
+              <select id="report-filter-dept" class="form-select" onchange="ReportsModule.handleDeptFilter(this.value)">
+                <option value="ALL">All Departments</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top: 16px;">
+            <div class="card-header">
+              <h3 id="report-title-display">Student Attendance Compliance &amp; Shortage Report</h3>
+              <span class="badge badge-success">Official Record</span>
+            </div>
+            <div class="card-body" id="report-table-container">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==========================================================================
+       MODALS SYSTEM
+       ========================================================================== -->
+
+  <!-- Modal 1: Add / Edit Student -->
+  <div id="student-modal" class="modal-overlay">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="student-modal-title">Add New Student</h3>
+        <button class="modal-close-btn" onclick="closeModal('student-modal')">&times;</button>
+      </div>
+      <form id="student-form" onsubmit="StudentsModule.saveStudent(event)">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group col-span-2">
+              <label for="student-form-name">Full Student Name <span class="required-star">*</span></label>
+              <input type="text" id="student-form-name" class="form-control" placeholder="e.g. Aarav Sharma" required>
+            </div>
+
+            <div class="form-group">
+              <label for="student-form-regNo">Register Number <span class="required-star">*</span></label>
+              <input type="text" id="student-form-regNo" class="form-control" placeholder="e.g. 2023CSE0105" required>
+            </div>
+
+            <div class="form-group">
+              <label for="student-form-dept">Department <span class="required-star">*</span></label>
+              <select id="student-form-dept" class="form-select" required></select>
+            </div>
+
+            <div class="form-group">
+              <label for="student-form-year">Academic Year <span class="required-star">*</span></label>
+              <select id="student-form-year" class="form-select" required></select>
+            </div>
+
+            <div class="form-group">
+              <label for="student-form-section">Class Section</label>
+              <select id="student-form-section" class="form-select">
+                <option value="A">Section A</option>
+                <option value="B">Section B</option>
+                <option value="C">Section C</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="student-form-email">Email Address <span class="required-star">*</span></label>
+              <input type="email" id="student-form-email" class="form-control" placeholder="student@college.edu" required>
+            </div>
+
+            <div class="form-group">
+              <label for="student-form-phone">Phone Number (10 digits) <span class="required-star">*</span></label>
+              <input type="tel" id="student-form-phone" class="form-control" placeholder="9876543210" required>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('student-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Student</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Add / Edit Marks -->
+  <div id="marks-modal" class="modal-overlay">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="marks-modal-title">Add Subject Marks</h3>
+        <button class="modal-close-btn" onclick="closeModal('marks-modal')">&times;</button>
+      </div>
+      <form id="marks-form" onsubmit="MarksModule.saveMarks(event)">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group col-span-2">
+              <label for="marks-form-student">Select Student <span class="required-star">*</span></label>
+              <select id="marks-form-student" class="form-select" required></select>
+            </div>
+
+            <div class="form-group col-span-2">
+              <label for="marks-form-subject">Subject Title <span class="required-star">*</span></label>
+              <input type="text" id="marks-form-subject" class="form-control" placeholder="e.g. Data Structures & Algorithms" required>
+            </div>
+
+            <div class="form-group">
+              <label for="marks-form-internal">Internal Marks (Max 30) <span class="required-star">*</span></label>
+              <input type="number" id="marks-form-internal" class="form-control" min="0" max="30" value="0" required>
+            </div>
+
+            <div class="form-group">
+              <label for="marks-form-assignment">Assignment Marks (Max 20) <span class="required-star">*</span></label>
+              <input type="number" id="marks-form-assignment" class="form-control" min="0" max="20" value="0" required>
+            </div>
+
+            <div class="form-group">
+              <label for="marks-form-semester">Semester Exam (Max 50) <span class="required-star">*</span></label>
+              <input type="number" id="marks-form-semester" class="form-control" min="0" max="50" value="0" required>
+            </div>
+
+            <div class="form-group">
+              <label>Live Score Preview</label>
+              <div style="background: var(--bg-subtle); padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between;">
+                <div>Total: <strong id="marks-form-total-display">0</strong> / 100</div>
+                <span id="marks-form-grade-display" class="badge badge-danger">F (Fail)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('marks-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Marks</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: Add / Edit Activity -->
+  <div id="activity-modal" class="modal-overlay">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="activity-modal-title">Add Co-Curricular Activity</h3>
+        <button class="modal-close-btn" onclick="closeModal('activity-modal')">&times;</button>
+      </div>
+      <form id="activity-form" onsubmit="ActivitiesModule.saveActivity(event)">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group col-span-2">
+              <label for="activity-form-name">Activity / Event Title <span class="required-star">*</span></label>
+              <input type="text" id="activity-form-name" class="form-control" placeholder="e.g. National Level Hackathon 2026" required>
+            </div>
+
+            <div class="form-group">
+              <label for="activity-form-category">Category <span class="required-star">*</span></label>
+              <select id="activity-form-category" class="form-select" required>
+                <option value="Technical">Technical</option>
+                <option value="Sports">Sports</option>
+                <option value="Cultural">Cultural</option>
+                <option value="Academic">Academic</option>
+                <option value="Workshop">Workshop</option>
+                <option value="Seminar">Seminar</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="activity-form-date">Event Date <span class="required-star">*</span></label>
+              <input type="date" id="activity-form-date" class="form-control" required>
+            </div>
+
+            <div class="form-group col-span-2">
+              <label for="activity-form-desc">Description &amp; Objectives <span class="required-star">*</span></label>
+              <textarea id="activity-form-desc" class="form-control" placeholder="Describe the activity, venue, prerequisites..." required></textarea>
+            </div>
+
+            <div class="form-group col-span-2">
+              <label>Select Participating Students</label>
+              <div id="activity-participants-list" style="max-height: 140px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 8px 12px; background: var(--bg-input);">
+                <!-- Dynamic checkboxes -->
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('activity-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Activity</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 4: Add / Edit Timetable Slot -->
+  <div id="tt-modal" class="modal-overlay">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="tt-modal-title">Add Timetable Slot</h3>
+        <button class="modal-close-btn" onclick="closeModal('tt-modal')">&times;</button>
+      </div>
+      <form id="tt-form" onsubmit="TimetableModule.saveSlot(event)">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="tt-form-day">Day of Week <span class="required-star">*</span></label>
+              <select id="tt-form-day" class="form-select" required>
+                <option value="Monday">Monday</option>
+                <option value="Tuesday">Tuesday</option>
+                <option value="Wednesday">Wednesday</option>
+                <option value="Thursday">Thursday</option>
+                <option value="Friday">Friday</option>
+                <option value="Saturday">Saturday</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="tt-form-period">Period Number <span class="required-star">*</span></label>
+              <select id="tt-form-period" class="form-select" required>
+                <option value="1">Period 1 (09:00 - 10:00 AM)</option>
+                <option value="2">Period 2 (10:00 - 11:00 AM)</option>
+                <option value="3">Period 3 (11:15 - 12:15 PM)</option>
+                <option value="4">Period 4 (01:00 - 02:00 PM)</option>
+                <option value="5">Period 5 (02:00 - 03:00 PM)</option>
+                <option value="6">Period 6 (03:00 - 04:00 PM)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="tt-form-dept">Target Department <span class="required-star">*</span></label>
+              <select id="tt-form-dept" class="form-select" required>
+                <option value="Computer Science & Engineering">Computer Science & Engineering</option>
+                <option value="Information Technology">Information Technology</option>
+                <option value="Electronics & Communication">Electronics & Communication</option>
+                <option value="Mechanical Engineering">Mechanical Engineering</option>
+                <option value="Artificial Intelligence & Data Science">Artificial Intelligence & Data Science</option>
+                <option value="Civil Engineering">Civil Engineering</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="tt-form-year">Target Year <span class="required-star">*</span></label>
+              <select id="tt-form-year" class="form-select" required>
+                <option value="1st Year">1st Year</option>
+                <option value="2nd Year">2nd Year</option>
+                <option value="3rd Year">3rd Year</option>
+                <option value="4th Year">4th Year</option>
+              </select>
+            </div>
+
+            <div class="form-group col-span-2">
+              <label for="tt-form-subject">Subject Name <span class="required-star">*</span></label>
+              <input type="text" id="tt-form-subject" class="form-control" placeholder="e.g. Operating Systems" required>
+            </div>
+
+            <div class="form-group">
+              <label for="tt-form-faculty">Faculty Instructor <span class="required-star">*</span></label>
+              <input type="text" id="tt-form-faculty" class="form-control" placeholder="e.g. Dr. Vikas Patel" required>
+            </div>
+
+            <div class="form-group">
+              <label for="tt-form-room">Room / Lab Number <span class="required-star">*</span></label>
+              <input type="text" id="tt-form-room" class="form-control" placeholder="e.g. Lab 301 or Room 204" required>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('tt-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Timetable Slot</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 5: Add / Edit Announcement -->
+  <div id="ann-modal" class="modal-overlay">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="ann-modal-title">Post Campus Announcement</h3>
+        <button class="modal-close-btn" onclick="closeModal('ann-modal')">&times;</button>
+      </div>
+      <form id="ann-form" onsubmit="AnnouncementsModule.saveAnnouncement(event)">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group col-span-2">
+              <label for="ann-form-title">Announcement Title <span class="required-star">*</span></label>
+              <input type="text" id="ann-form-title" class="form-control" placeholder="e.g. Mid-Term Examination Schedule Released" required>
+            </div>
+
+            <div class="form-group">
+              <label for="ann-form-category">Category <span class="required-star">*</span></label>
+              <select id="ann-form-category" class="form-select" required>
+                <option value="Exam">Examination</option>
+                <option value="Placement">Placement</option>
+                <option value="Event">Event &amp; Cultural</option>
+                <option value="General">General Notice</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="ann-form-priority">Broadcast Priority</label>
+              <select id="ann-form-priority" class="form-select">
+                <option value="Low">Low Priority</option>
+                <option value="Medium" selected>Medium Priority</option>
+                <option value="High">High (Urgent)</option>
+              </select>
+            </div>
+
+            <div class="form-group col-span-2">
+              <label for="ann-form-date">Publish Date <span class="required-star">*</span></label>
+              <input type="date" id="ann-form-date" class="form-control" required>
+            </div>
+
+            <div class="form-group col-span-2">
+              <label for="ann-form-desc">Notice Details <span class="required-star">*</span></label>
+              <textarea id="ann-form-desc" class="form-control" placeholder="Enter complete notice announcement text..." required></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('ann-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Broadcast Notice</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 6: Comprehensive 360-Degree Student Profile Modal -->
+  <div id="profile-modal" class="modal-overlay">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-address-card" style="color: var(--primary);"></i> Student Academic Profile</h3>
+        <button class="modal-close-btn" onclick="closeModal('profile-modal')">&times;</button>
+      </div>
+      <div class="modal-body" id="profile-modal-body">
+        <!-- Rendered dynamically -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('profile-modal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 7: Generic Action Confirmation Dialog -->
+  <div id="confirm-modal" class="modal-overlay">
+    <div class="modal-dialog" style="max-width: 440px;">
+      <div class="modal-header">
+        <h3 id="confirm-modal-title" style="color: var(--danger);"><i class="fa-solid fa-triangle-exclamation"></i> Confirm Action</h3>
+        <button class="modal-close-btn" onclick="closeModal('confirm-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-modal-message" style="line-height: 1.5; font-size: 0.95rem; color: var(--text-main);"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('confirm-modal')">Cancel</button>
+        <button type="button" class="btn btn-danger" onclick="executeConfirmAction()">Confirm &amp; Proceed</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container"></div>
+
+  <!-- Modular Scripts Execution Order -->
+  <script src="js/data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/students.js"></script>
+  <script src="js/attendance.js"></script>
+  <script src="js/marks.js"></script>
+  <script src="js/activities.js"></script>
+  <script src="js/timetable.js"></script>
+  <script src="js/announcements.js"></script>
+  <script src="js/reports.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
